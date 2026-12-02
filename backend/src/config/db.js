@@ -6,13 +6,16 @@ export const connectDB = async () => {
   const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/perfume_paradise';
 
   try {
-    // Attempt standard connection first with 3s timeout
+    // Attempt standard connection first with 10s timeout for Atlas/cloud networks
     await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 3000,
+      serverSelectionTimeoutMS: 10000,
     });
     console.log(`[MongoDB] Connected successfully to: ${mongoose.connection.host}/${mongoose.connection.name}`);
   } catch (err) {
-    console.warn(`[MongoDB] Could not connect to external/local MongoDB at "${uri}": ${err.message}`);
+    console.warn(`[MongoDB] Could not connect to external/local MongoDB: ${err.message}`);
+    if (uri.startsWith('mongodb+srv://')) {
+      console.warn('[MongoDB] Check your MongoDB Atlas Network Access (0.0.0.0/0) and credentials in MONGODB_URI.');
+    }
     console.log('[MongoDB] Starting embedded MongoDB Memory Server for seamless local execution...');
 
     try {

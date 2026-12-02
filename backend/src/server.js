@@ -35,15 +35,24 @@ connectDB().then(async () => {
 });
 
 // CORS Configuration
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:3000';
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, or Postman)
-      if (!origin || origin === allowedOrigin || origin.startsWith('http://localhost:')) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        origin.startsWith('http://localhost:') ||
+        origin.endsWith('.onrender.com')
+      ) {
         callback(null, true);
       } else {
-        callback(null, true); // Permissive in development
+        callback(null, true); // Permissive fallback for storefront deployments
       }
     },
     credentials: true,
@@ -60,6 +69,23 @@ app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
+
+// Root Welcome Endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    status: 'online',
+    maison: 'Perfume Paradise Haute Parfumerie API',
+    endpoints: {
+      health: '/api/health',
+      products: '/api/products',
+      auth: '/api/auth',
+      cart: '/api/cart',
+      wishlist: '/api/wishlist',
+      orders: '/api/orders',
+    },
+  });
+});
 
 // Health Check Endpoint
 app.get(['/health', '/api/health'], (req, res) => {

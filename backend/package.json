@@ -10,6 +10,9 @@
     "seed": "node src/scripts/seed.js",
     "test": "node --test test/api.test.js"
   },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "keywords": [
     "perfume",
     "express",
